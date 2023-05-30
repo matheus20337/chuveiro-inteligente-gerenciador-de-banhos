@@ -39,30 +39,33 @@ def contaPulsos(channel):
     global tempo_ultimo_pulso
     tempo_ultimo_pulso = time()
     pulsos = pulsos + 1
-    print("Pulsos: ", pulsos)
+    #print("Pulsos: ", pulsos)
 
 GPIO.add_event_detect(sensor_fluxo, GPIO.FALLING, callback=contaPulsos)
 
 while True:
-    if(pulsos > 1 and (time() - tempo_ultimo_pulso) < 5):
+    if(pulsos > 1):
         inicio_banho = int(floor(time()))
         print("começou o banho!!!!")
-        sleep(tempo * 0.9)
-        GPIO.output(buzzer, GPIO.HIGH)
-        sleep(tempo * 0.1)
-        GPIO.output(buzzer, GPIO.LOW)
+        while (pulsos > 1):
+            print(time() - inicio_banho)
+            tempo_agora = time()
+            if (tempo_agora - inicio_banho > tempo * 0.9 and tempo_agora - inicio_banho < tempo):
+                GPIO.output(buzzer, GPIO.HIGH)
+            elif (tempo_agora - inicio_banho > tempo or tempo_agora - tempo_ultimo_pulso > 5):
+                GPIO.output(buzzer, GPIO.LOW)
+                fim_banho = int(floor(time()))
 
-        fim_banho = int(floor(time()))
+                print("Início_banho: ", inicio_banho)
+                print("fim_banho: ", fim_banho)
 
-        print("Início_banho: ", inicio_banho)
-        print("fim_banho: ", fim_banho)
-
-        cursor.execute("INSERT INTO banhos (inicio_banho, fim_banho, pulsos) VALUES ({}, {}, {});".format(inicio_banho, fim_banho, pulsos))
-        banco.commit()
-        pulsos = 0
-        print("Terminou banho")
-        sleep(cooldown)
-        print("terminout espera")
+                cursor.execute("INSERT INTO banhos (inicio_banho, fim_banho, pulsos) VALUES ({}, {}, {});".format(inicio_banho, fim_banho, pulsos))
+                banco.commit()
+                pulsos = 0
+                tempo_ultimo_pulso = 0
+                print("Terminou banho")
+                sleep(cooldown)
+                print("terminout espera")
     atualizar_config()
     tempo = config["tempo"]
 
