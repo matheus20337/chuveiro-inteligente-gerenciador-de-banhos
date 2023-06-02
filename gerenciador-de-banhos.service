@@ -1,0 +1,10 @@
+[Unit]
+Description=Programa para gerenciar banhos.
+
+[Service]
+Type=simple
+ExecStart=/home/pi/gerenciador_banhos/gerenciador_de_banhos.py
+User=pi
+
+[Install]
+WantedBy=multi-user.target
