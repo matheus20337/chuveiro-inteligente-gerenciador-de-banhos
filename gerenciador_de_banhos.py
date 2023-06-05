@@ -55,7 +55,7 @@ while True:
             if (tempo_agora - inicio_banho > tempo * 0.9 and tempo_agora - inicio_banho < tempo):
                 GPIO.output(buzzer, GPIO.HIGH)
             # Se acabar o tempo ou a entrada de água
-            elif (tempo_agora - inicio_banho > tempo or tempo_agora - tempo_ultimo_pulso > 5):
+            elif (tempo_agora - inicio_banho > tempo or tempo_agora - tempo_ultimo_pulso > 20):
                 GPIO.output(buzzer, GPIO.LOW)
                 GPIO.output(relay, GPIO.LOW)
 
@@ -67,11 +67,12 @@ while True:
                 cursor.execute("INSERT INTO banhos (inicio_banho, fim_banho, pulsos) VALUES ({}, {}, {});".format(inicio_banho, fim_banho, pulsos))
                 banco.commit()
 
-                pulsos = 0
-                tempo_ultimo_pulso = 0
                 print("Terminou banho")
                 sleep(cooldown)
                 print("Terminou cooldown")
+                pulsos = 0
+                tempo_ultimo_pulso = 0
+
     atualizar_config()
     tempo = config["tempo"]
 
